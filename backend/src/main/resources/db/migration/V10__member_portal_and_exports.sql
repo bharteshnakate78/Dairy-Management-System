@@ -1,0 +1,3 @@
+﻿-- V10 original migration source was not recovered.
+-- Original Member Portal schema changes are already present in the database backup.
+-- This placeholder preserves the applied migration version and requires Flyway repair.

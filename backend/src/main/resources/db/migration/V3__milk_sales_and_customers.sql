@@ -1,0 +1,37 @@
+CREATE TABLE customers (
+ id BIGINT PRIMARY KEY AUTO_INCREMENT,
+ customer_code VARCHAR(40) NOT NULL UNIQUE,
+ full_name VARCHAR(140) NOT NULL,
+ mobile VARCHAR(20),
+ address VARCHAR(255),
+ center_id BIGINT NOT NULL,
+ active BOOLEAN NOT NULL DEFAULT TRUE,
+ created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ CONSTRAINT fk_customer_center FOREIGN KEY(center_id) REFERENCES centers(id),
+ INDEX idx_customer_center(center_id)
+);
+CREATE TABLE milk_sales (
+ id BIGINT PRIMARY KEY AUTO_INCREMENT,
+ center_id BIGINT NOT NULL,
+ customer_id BIGINT NULL,
+ sale_date DATE NOT NULL,
+ milk_type VARCHAR(20) NOT NULL,
+ sale_type VARCHAR(20) NOT NULL,
+ delivery_mode VARCHAR(24) NOT NULL,
+ litres DECIMAL(10,2) NOT NULL,
+ rate_per_litre DECIMAL(10,2) NOT NULL,
+ total_amount DECIMAL(12,2) NOT NULL,
+ paid_amount DECIMAL(12,2) NOT NULL DEFAULT 0,
+ payment_status VARCHAR(16) NOT NULL,
+ delivery_note VARCHAR(255),
+ created_by BIGINT NOT NULL,
+ created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ CONSTRAINT fk_sale_center FOREIGN KEY(center_id) REFERENCES centers(id),
+ CONSTRAINT fk_sale_customer FOREIGN KEY(customer_id) REFERENCES customers(id),
+ CONSTRAINT fk_sale_user FOREIGN KEY(created_by) REFERENCES app_users(id),
+ CONSTRAINT chk_sale_litres CHECK(litres > 0),
+ CONSTRAINT chk_sale_rate CHECK(rate_per_litre > 0),
+ CONSTRAINT chk_sale_paid CHECK(paid_amount >= 0 AND paid_amount <= total_amount),
+ INDEX idx_sale_center_date(center_id,sale_date),
+ INDEX idx_sale_customer_date(customer_id,sale_date)
+);
